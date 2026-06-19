@@ -1,0 +1,72 @@
+<h1>Controle de Estoque de Produtos (Almoxarifado)</h1>
+<input type="text" placeholder="digite o Nome do Produto" id="NomedoProduto">
+<input type="text" placeholder="digite o Quantidade em Estoque" id="QuantidadeemEstoque">
+<button onclick="cadastrar()">cadastrar</button>
+<button onclick="visualizar()">Visualizar</button>
+<div id="lista"></div>
+
+<script>
+    let _produtos = JSON.parse(localStorage.getItem('produtos')) || []
+
+    function cadastrar () {
+        let NomedoProduto = document.getElementById('NomedoProduto').value
+        let QuantidadeemEstoque = document.getElementById('QuantidadeemEstoque').value
+        
+        let produto = {
+            'NomedoProduto': NomedoProduto,
+            QuantidadeemEstoque
+        }
+        
+        let existe = false
+        _produtos.forEach((produto) => {
+            if (NomedoProduto === produto.NomedoProduto) {
+                existe = true
+            }
+        })
+        
+        if (existe) {
+            alert('produto ja existe')
+        } else {
+            _produtos.push(produto)
+            localStorage.setItem('produtos', JSON.stringify(_produtos))
+        }       
+    }
+
+    function visualizar() {
+        let lista = document.getElementById('lista')
+        lista.innerHTML = ''
+
+        _produtos.forEach((produto, i) => {
+            lista.innerHTML += `Nome do Produto: ${produto.NomedoProduto} <br>
+                <button onclick="deletar(${i})">
+                    deletar
+                </button>
+                <button onclick="editar(${i})">
+                    editar
+                </button>
+                <br><br>
+            `
+        });
+    }
+
+    function editar(i) {
+        let novoNomedoProduto = prompt('digite o novo Nome do Produto', _produtos[i].NomedoProduto)
+        let novaQuantidadeemEstoque = prompt('digite a nova Quantidade em Estoque', _produtos[i].QuantidadeemEstoque)
+
+        if (novoNomedoProduto){
+            _produtos[i].NomedoProduto = novoNomedoProduto
+            _produtos[i].QuantidadeemEstoque = novaQuantidadeemEstoque
+
+            visualizar()
+            localStorage.setItem('produtos', JSON.stringify(_produtos))
+        }
+    }
+
+    function deletar(i) {
+        alert('deletado com sucesso')
+        _produtos.splice(i, 1)
+        visualizar()
+        localStorage.setItem('produtos', JSON.stringify(_produtos))
+    }
+</script>
+    
